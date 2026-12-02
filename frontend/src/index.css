@@ -375,6 +375,20 @@ html, body {
   cursor: not-allowed;
 }
 
+.btn-clear {
+  min-height: 46px;
+  padding: 12px 18px;
+  background: transparent;
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  font: 500 .9rem var(--font-sans);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+.btn-clear:hover:not(:disabled) { border-color: var(--error); color: var(--text-primary); background: rgba(248, 113, 113, .08); }
+.btn-clear:disabled { opacity: .45; cursor: not-allowed; }
+
 /* ─────────────────────────────────────────────
    Code Textarea (Input)
 ───────────────────────────────────────────── */
@@ -561,6 +575,9 @@ html, body {
   background: rgba(52, 211, 153, 0.08);
 }
 
+.output-actions { display: flex; gap: 8px; }
+.action-status { padding: 8px 18px; color: var(--success); font-size: .78rem; border-bottom: 1px solid var(--border-subtle); background: rgba(52, 211, 153, .05); }
+
 /* ─────────────────────────────────────────────
    Code Output Block
 ───────────────────────────────────────────── */
@@ -692,6 +709,7 @@ html, body {
   .controls-row { flex-direction: column; align-items: stretch; }
   .select-wrapper { min-width: unset; }
   .btn-generate { justify-content: center; }
+  .btn-clear { width: 100%; }
   .tips-row { flex-direction: column; }
 }
 
@@ -789,6 +807,8 @@ button:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visi
   .code-textarea { padding-inline: 14px; font-size: .78rem; }
   .line-numbers { width: 38px; flex-basis: 38px; padding-right: 8px; font-size: .72rem; }
   .output-footer { flex-wrap: wrap; gap: 10px 14px; }
+  .output-actions { gap: 5px; }
+  .output-actions .btn-copy { padding-inline: 9px; }
   .stat:last-child { width: 100%; }
 }
 

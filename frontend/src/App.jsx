@@ -9,7 +9,7 @@ import GeneratedTests from './components/GeneratedTests.jsx';
 export default function App() {
   const [code, setCode] = useState('');
   const [language, setLanguage] = useState('python');
-  const { result, loading, error, generate } = useTestGenerator();
+  const { result, loading, error, generate, clear } = useTestGenerator();
   const selected = LANGUAGES.find(item => item.value === language);
   const canGenerate = code.trim() && !loading && code.length <= MAX_CODE_CHARS;
 
@@ -17,7 +17,7 @@ export default function App() {
     <header className="header"><div className="header-logo">🧪</div><span className="header-title">AI Unit Test Generator</span><span className="header-badge">Powered by Gemini</span></header>
     <section className="hero"><div className="hero-tag"><span className="hero-tag-dot" />AI-Powered Testing</div><h1>Generate <span className="gradient-text">Unit Tests</span><br />in Seconds</h1><p className="hero-sub">Paste your code, pick a language, and let Gemini AI write comprehensive unit tests — including edge cases and error scenarios.</p></section>
     <main className="main-content">
-      <div className="controls-row"><LanguageSelector languages={LANGUAGES} value={language} onChange={setLanguage} /><button id="generate-btn" className="btn-generate" onClick={() => generate(code, language)} disabled={!canGenerate}>{loading ? 'Generating…' : '✨ Generate Unit Tests'}</button></div>
+      <div className="controls-row"><LanguageSelector languages={LANGUAGES} value={language} onChange={setLanguage} /><button id="generate-btn" className="btn-generate" onClick={() => generate(code, language)} disabled={!canGenerate}>{loading ? 'Generating…' : '✨ Generate Unit Tests'}</button><button id="clear-btn" className="btn-clear" onClick={() => { setCode(''); clear(); }} disabled={loading || (!code && !result)}>Clear</button></div>
       <CodeEditor code={code} onChange={setCode} label={selected?.label || 'source'} maxChars={MAX_CODE_CHARS} />
       <ErrorBanner message={error} />
       {loading && <div className="card"><div className="loading-container"><div className="spinner" /><span className="loading-text">Gemini is analyzing your code and writing tests…</span></div></div>}
