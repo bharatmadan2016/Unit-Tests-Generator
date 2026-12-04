@@ -14,7 +14,7 @@ export default function App() {
   const canGenerate = code.trim() && !loading && code.length <= MAX_CODE_CHARS;
 
   return <div className="app">
-    <header className="header"><div className="header-logo">🧪</div><span className="header-title">AI Unit Test Generator</span><span className="header-badge">Powered by Gemini</span></header>
+    <header className="header"><div className="header-logo">🧪</div><span className="header-title">AI Unit Test Generator</span><span className="header-badge">Powered by AI</span></header>
     <section className="hero"><div className="hero-tag"><span className="hero-tag-dot" />AI-Powered Testing</div><h1>Generate <span className="gradient-text">Unit Tests</span><br />in Seconds</h1><p className="hero-sub">Paste your code, pick a language, and let Gemini AI write comprehensive unit tests — including edge cases and error scenarios.</p></section>
     <main className="main-content">
       <div className="controls-row"><LanguageSelector languages={LANGUAGES} value={language} onChange={setLanguage} /><button id="generate-btn" className="btn-generate" onClick={() => generate(code, language)} disabled={!canGenerate}>{loading ? 'Generating…' : '✨ Generate Unit Tests'}</button><button id="clear-btn" className="btn-clear" onClick={() => { setCode(''); clear(); }} disabled={loading || (!code && !result)}>Clear</button></div>
