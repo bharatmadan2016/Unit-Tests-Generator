@@ -7,7 +7,11 @@ import testRoutes from './src/routes/testRoutes.js';
 
 const app = express();
 app.use(cors({
-    origin: 'https://unit-tests-generator.vercel.app',
+    origin(origin, callback) {
+      // Allow non-browser clients (curl, health checks) and configured browser origins.
+      if (!origin || appConfig.clientOrigins.includes(origin)) return callback(null, true);
+      return callback(new Error(`CORS origin not allowed: ${origin}`));
+    },
     methods: ['GET', 'POST', 'OPTIONS'],
     allowedHeaders: ['Content-Type']
 }));
@@ -18,7 +22,7 @@ app.use(errorHandler);
 
 app.listen(appConfig.port, '0.0.0.0', () => {
   console.log(`\n🚀 AI Unit Test Generator backend running on http://localhost:${appConfig.port}`);
-  console.log(`   API key configured: ${appConfig.hasApiKey ? '✅' : '❌ (add GEMINI_API_KEY to .env)'}\n`);
+  console.log(`   Gemini: ${appConfig.hasGeminiKey ? '✅' : '❌'}  Groq fallback: ${appConfig.hasGroqKey ? '✅' : '❌'}\n`);
 });
 
 export default app;

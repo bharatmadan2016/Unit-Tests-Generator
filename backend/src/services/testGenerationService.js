@@ -10,7 +10,7 @@ const LANGUAGE_GUIDANCE = Object.freeze({
   cpp: 'Use Google Test TEST or TEST_F cases and ASSERT/EXPECT macros appropriately. Use EXPECT_THROW for expected exceptions and fixtures only when shared setup is necessary. Keep ownership and lifetime safe under modern C++.',
 });
 let aiClient;
-function getAiClient() { if (!appConfig.hasApiKey) throw new AppError('Server is not configured with a valid Gemini API key. Please add your GEMINI_API_KEY to the backend .env file.', 503, 'AI_NOT_CONFIGURED'); aiClient ??= new GoogleGenAI({ apiKey: appConfig.geminiApiKey }); return aiClient; }
+function getAiClient() { if (!appConfig.hasGeminiKey) throw new Error('Gemini is not configured'); aiClient ??= new GoogleGenAI({ apiKey: appConfig.geminiApiKey }); return aiClient; }
 function buildPrompt(code, language) {
   return `You are a senior ${language} test engineer. Generate accurate, executable unit tests for the source code below using ${LANGUAGE_FRAMEWORKS[language]}.
 
@@ -45,6 +45,24 @@ ${code}
 Generate the complete test file now:`;
 }
 export async function generateTests(code, language) {
-  try { const response = await getAiClient().models.generateContent({ model: appConfig.geminiModel, contents: buildPrompt(code, language) }); if (!response.text) throw new AppError('Gemini returned an empty response. Please try again.', 502, 'EMPTY_AI_RESPONSE'); return response.text; }
-  catch (error) { if (error instanceof AppError) throw error; const message = error.message || ''; if (message.includes('API_KEY_INVALID') || message.includes('API key not valid')) throw new AppError('Invalid Gemini API key. Please check your GEMINI_API_KEY in the .env file.', 401, 'INVALID_AI_KEY'); if (message.includes('RATE_LIMIT') || error.status === 429) throw new AppError('Rate limit reached. Please wait a moment and try again.', 429, 'AI_RATE_LIMIT'); console.error('Gemini API error:', error); throw new AppError('Failed to generate tests. Please try again.', 502, 'AI_REQUEST_FAILED'); }
+  const prompt = buildPrompt(code, language);
+  try {
+    if (appConfig.hasGeminiKey) {
+      const response = await getAiClient().models.generateContent({ model: appConfig.geminiModel, contents: prompt });
+      if (response.text) return response.text;
+      throw new Error('Gemini returned an empty response');
+    }
+  } catch (error) { console.error('Gemini unavailable; trying Groq:', error.message); }
+
+  if (appConfig.hasGroqKey) {
+    try {
+      const response = await fetch('https://api.groq.com/openai/v1/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${appConfig.groqApiKey}` }, body: JSON.stringify({ model: appConfig.groqModel, temperature: 0.2, messages: [{ role: 'user', content: prompt }] }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error?.message || `Groq HTTP ${response.status}`);
+      const text = data.choices?.[0]?.message?.content?.trim();
+      if (text) return text;
+      throw new Error('Groq returned an empty response');
+    } catch (error) { console.error('Groq API error:', error.message); }
+  }
+  throw new AppError('No AI provider is available. Configure a valid GEMINI_API_KEY or GROQ_API_KEY in backend/.env.', 503, 'AI_NOT_CONFIGURED');
 }

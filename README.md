@@ -2,7 +2,7 @@
 
 # Unit-Tests-Generator
 
-An AI-powered web app that generates comprehensive unit tests for your code using the **Google Gemini API**. Built with **React** (Vite) on the frontend and **Node.js + Express** on the backend.
+An AI-powered web app that generates comprehensive unit tests for your code using **Google Gemini**, with optional **Groq** fallback. Built with **React** (Vite) on the frontend and **Node.js + Express** on the backend.
 
 ---
 
@@ -13,7 +13,7 @@ An AI-powered web app that generates comprehensive unit tests for your code usin
 - 🧪 Generates **normal cases**, **edge cases**, and **invalid input** tests
 - 📋 One-click **copy** button for the generated tests
 - 🔒 API key stored securely on the backend — never exposed to the browser
-- ⚡ Powered by **Gemini 2.0 Flash**
+- ⚡ Powered by **Gemini**, with automatic Groq fallback when Gemini is unavailable
 
 ---
 
@@ -75,13 +75,15 @@ cd backend
 cp .env.example .env
 ```
 
-Open `backend/.env` and replace `your_gemini_api_key_here` with your actual key:
+Open `backend/.env` and add at least one provider key:
 
 ```
 GEMINI_API_KEY=AIzaSy...your_real_key_here
+GROQ_API_KEY=your_groq_key_here
 PORT=3001
-CLIENT_ORIGIN=http://localhost:5173
+CLIENT_ORIGIN=http://localhost:5173,https://unit-tests-generator.vercel.app
 # Optional: GEMINI_MODEL=gemini-2.5-flash
+# Optional: GROQ_MODEL=llama-3.3-70b-versatile
 ```
 
 ### 3. Install & start the backend
@@ -95,7 +97,7 @@ npm run dev
 You should see:
 ```
 🚀 AI Unit Test Generator backend running on http://localhost:3001
-   API key configured: ✅
+   Gemini: ✅  Groq fallback: ✅
 ```
 
 ### 4. Install & start the frontend (new terminal)
@@ -160,8 +162,8 @@ Returns server status and whether the API key is configured.
 
 | Problem | Solution |
 |---|---|
-| `Cannot connect to backend` | Make sure the backend is running on port 3001 |
-| `Invalid Gemini API key` | Check your `backend/.env` has a valid key |
+| `Cannot connect to backend` | Restart the backend after changing code or `.env`, then confirm `http://localhost:3001/api/health` returns JSON |
+| `Invalid Gemini API key` | Check your `backend/.env`; if `GROQ_API_KEY` is configured, requests automatically fall back to Groq |
 | `Rate limit reached` | Wait a few seconds and try again |
 | Frontend shows blank page | Run `npm install` in the `frontend/` folder |
 
